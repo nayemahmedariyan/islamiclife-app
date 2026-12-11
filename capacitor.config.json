@@ -1,0 +1,6 @@
+{
+  "appId": "com.islamiclife.app",
+  "appName": "IslamicLife",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
