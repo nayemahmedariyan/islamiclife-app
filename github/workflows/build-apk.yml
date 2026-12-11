@@ -1,38 +1,55 @@
 
 name: Build IslamicLife APK
+
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [main]
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Get source
+      - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Node
+
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Set up Java
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - name: Install packages
+
+      - name: Install dependencies
         run: npm install
-      - name: Create Android project
+
+      - name: Prepare app icon
+        run: |
+          mkdir -p resources
+          cp file_00000000dbac81fa845b90b9e1f124b9.png resources/icon.png
+
+      - name: Add Android platform
         run: npx cap add android
-      - name: Sync web app
+
+      - name: Generate Android assets
+        run: npx capacitor-assets generate --android
+
+      - name: Sync app
         run: npx cap sync android
-      - name: Build debug APK
+
+      - name: Build APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: IslamicLife-debug-apk
+          name: IslamicLife-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
